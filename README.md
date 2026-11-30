@@ -14,7 +14,7 @@ No training loops. No gradients. Just an orthogonal (or semi-orthogonal) Procrus
 from plato_maps import Map
 
 # Load a precomputed map from Hugging Face Hub and translate a donor key:
-z_b = Map.from_hub("your-org/plato-map-qwen-to-llama")(z_a)
+z_b = Map.from_hub("brendanchatt/plato-maps")(z_a)
 ```
 
 Or fit and apply in one line from paired hidden states:
@@ -49,12 +49,12 @@ Maps are saved as standard `.safetensors` files with human-readable header metad
 from plato_maps import Map
 
 # From Hugging Face Hub (auto-discovers map.safetensors or the unique .safetensors file)
-key_map = Map.from_hub("your-org/plato-map-qwen2.5-to-llama3.1")
+key_map = Map.from_hub("brendanchatt/plato-maps")
 # Or specify a filename explicitly:
-# key_map = Map.from_hub("your-org/plato-maps", filename="qwen7b_l14_to_llama8b_l16.safetensors")
+# key_map = Map.from_hub("brendanchatt/plato-maps", filename="distilgpt2_l3_to_gpt2_l6.safetensors")
 
 # Or from a local file
-key_map = Map.load("qwen_to_llama.safetensors")
+key_map = Map.load("distilgpt2_l3_to_gpt2_l6.safetensors")
 
 print(key_map)
 print(key_map.metadata)
@@ -166,22 +166,44 @@ finally:
 print(next_token)  # -> " Paris"
 ```
 
-Or run the full self-contained script in [`examples/germany_paris_demo.py`](examples/germany_paris_demo.py):
+Or run the full self-contained script in [`examples/germany_paris_demo.py`](examples/germany_paris_demo.py) using the live precomputed map on Hugging Face Hub (`distilgpt2` layer 3 → `gpt2` layer 6):
+
+```bash
+python examples/germany_paris_demo.py \
+    --donor distilgpt2 \
+    --recipient gpt2 \
+    --donor-layer 3 \
+    --recipient-layer 6 \
+    --donor-prompt "The capital of Japan is Tokyo. The capital of Italy is Rome. The capital of France" \
+    --recipient-prompt "The capital of Japan is Tokyo. The capital of Italy is Rome. The capital of Germany is" \
+    --hub-repo brendanchatt/plato-maps
+```
+
+Observed output (`gpt2` top-5 next tokens flip from German cities to French cities):
+
+```text
+Baseline recipient top-5 next tokens:
+  ' Berlin'         28.34%
+  ' Dresden'        11.10%
+  ' Frankfurt'      10.43%
+  ' Munich'          9.80%
+  ' Hamburg'         8.12%
+
+After Plato's Key swap (donor -> recipient):
+  ' Paris'          62.24%
+  ' Marse'          10.16%
+  ' Nice'            2.27%
+  ' Saint'           1.88%
+  ' Lyon'            1.77%
+```
+
+To fit and save a new map for any other model pair:
 
 ```bash
 python examples/germany_paris_demo.py \
     --donor Qwen/Qwen2.5-1.5B \
     --recipient Qwen/Qwen2.5-0.5B \
     --save-map qwen1.5b_to_qwen0.5b.safetensors
-```
-
-To reuse an already-computed map without re-running calibration:
-
-```bash
-python examples/germany_paris_demo.py \
-    --donor Qwen/Qwen2.5-1.5B \
-    --recipient Qwen/Qwen2.5-0.5B \
-    --map qwen1.5b_to_qwen0.5b.safetensors
 ```
 
 ---
