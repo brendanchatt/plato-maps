@@ -1,0 +1,72 @@
+[build-system]
+requires = ["setuptools>=70.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "plato-maps"
+version = "0.1.0"
+description = "Clean, minimal closed-form Plato's Key maps for cross-model LLM representation transfer."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [
+    { name = "Brendan Chatt" },
+]
+keywords = [
+    "platos-key",
+    "procrustes",
+    "representation-alignment",
+    "llm",
+    "interpretability",
+    "safetensors",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+dependencies = [
+    "numpy>=1.24",
+    "safetensors>=0.4",
+    "torch>=2.1",
+]
+
+[project.optional-dependencies]
+transformers = [
+    "transformers>=4.40",
+    "huggingface_hub>=0.23",
+]
+hub = [
+    "huggingface_hub>=0.23",
+]
+dev = [
+    "pytest>=8.0",
+    "mypy>=1.10",
+    "ruff>=0.6",
+    "build>=1.2",
+    "twine>=5.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/brendanchatt/plato-maps"
+Repository = "https://github.com/brendanchatt/plato-maps"
+Issues = "https://github.com/brendanchatt/plato-maps/issues"
+Reference = "https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key"
+
+[tool.setuptools.packages.find]
+include = ["plato_maps*"]
+
+[tool.setuptools.package-data]
+plato_maps = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
